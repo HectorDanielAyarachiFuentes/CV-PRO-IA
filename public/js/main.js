@@ -29,6 +29,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const renderForm = (html) => {
         formWrapper.innerHTML = html;
+        if (CvApp.inlineAi && typeof CvApp.inlineAi.attachToForm === 'function') {
+            CvApp.inlineAi.attachToForm(formWrapper);
+        }
         requestAnimationFrame(() => formWrapper.querySelector('.form-section')?.classList.add('active'));
     };
 
@@ -39,6 +42,14 @@ document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.style.setProperty('--primary-accent', themeColor);
         const layout = cvData.layout || 'classic';
         cvPreviewWrapper.dataset.layout = layout;
+
+        const pageCfg = cvData.pageSettings || { format: 'a4', density: 'normal', showPageBreaks: true };
+        cvPreviewWrapper.classList.remove('page-a4', 'page-letter', 'density-compact', 'density-normal', 'density-comfortable', 'show-page-breaks');
+        cvPreviewWrapper.classList.add(pageCfg.format === 'letter' ? 'page-letter' : 'page-a4');
+        cvPreviewWrapper.classList.add(`density-${pageCfg.density || 'normal'}`);
+        if (pageCfg.showPageBreaks !== false) {
+            cvPreviewWrapper.classList.add('show-page-breaks');
+        }
 
         if (CvApp.activeDocMode === 'letter') {
             if (CvApp.coverLetterRenderer && typeof CvApp.coverLetterRenderer.render === 'function') {
@@ -803,6 +814,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         formWrapper.addEventListener('change', async (e) => {
+            if (e.target.dataset.pageSetting) {
+                const key = e.target.dataset.pageSetting;
+                state.cvData.pageSettings = state.cvData.pageSettings || { format: 'a4', density: 'normal', showPageBreaks: true };
+                state.cvData.pageSettings[key] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+                CvApp.updateAndRender(true);
+                return;
+            }
             if (e.target.id === 'photo-input' && e.target.files[0]) {
                 const base64 = await CvApp.resizeImageAndGetBase64(e.target.files[0], 250);
                 state.cvData.avatar = { type: 'photo', value: base64 };
@@ -813,6 +831,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Preview navigation
         cvPreviewWrapper.addEventListener('click', CvApp.handlePreviewElementClick);
+
+        // Exponer helpers y arrancar módulos Pro
+        CvApp.renderCVPreview = renderCVPreview;
+        CvApp.renderActiveSection = (sec) => setActiveSection(sec);
+        if (CvApp.workspace && typeof CvApp.workspace.init === 'function') CvApp.workspace.init();
+        if (CvApp.atsAnalyzer && typeof CvApp.atsAnalyzer.init === 'function') CvApp.atsAnalyzer.init();
+        if (CvApp.translator && typeof CvApp.translator.init === 'function') CvApp.translator.init();
     }
 
     init();

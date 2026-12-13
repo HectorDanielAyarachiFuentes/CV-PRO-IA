@@ -28,19 +28,47 @@
             }
             return '';
         },
+        getLang: () => (CvApp.state?.cvData?.language || 'es'),
+        i18n: {
+            es: {
+                months: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                current: 'Actual',
+                levels: { beginner: 'Principiante', intermediate: 'Intermedio', advanced: 'Avanzado', expert: 'Experto' },
+                sections: { summary: 'Resumen', experience: 'Experiencia', education: 'Educación', skills: 'Habilidades', impacts: 'Impacto Clave', portfolio: 'Portafolio' }
+            },
+            en: {
+                months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                current: 'Present',
+                levels: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', expert: 'Expert' },
+                sections: { summary: 'Summary', experience: 'Experience', education: 'Education', skills: 'Skills', impacts: 'Key Impact', portfolio: 'Portfolio' }
+            },
+            pt: {
+                months: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                current: 'Atual',
+                levels: { beginner: 'Iniciante', intermediate: 'Intermediário', advanced: 'Avançado', expert: 'Especialista' },
+                sections: { summary: 'Resumo', experience: 'Experiência', education: 'Educação', skills: 'Habilidades', impacts: 'Impacto', portfolio: 'Portfólio' }
+            }
+        },
         formatDate: (dateStr) => {
             if (!dateStr) return '';
-            const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const lang = templateHelpers.getLang();
+            const dict = templateHelpers.i18n[lang] || templateHelpers.i18n.es;
             const [year, month] = dateStr.split('-');
-            return `${months[parseInt(month, 10) - 1]} ${year}`;
+            const mIdx = parseInt(month, 10) - 1;
+            return `${dict.months[mIdx] || month} ${year}`;
         },
         formatExperienceDate: (startDate, endDate, isCurrent) => {
+            const lang = templateHelpers.getLang();
+            const dict = templateHelpers.i18n[lang] || templateHelpers.i18n.es;
             const start = templateHelpers.formatDate(startDate);
-            const end = isCurrent ? 'Actual' : templateHelpers.formatDate(endDate);
+            const end = isCurrent ? dict.current : templateHelpers.formatDate(endDate);
             if (!start) return '';
             return `${start} - ${end}`;
         },
-        levelLabels: { beginner: 'Principiante', intermediate: 'Intermedio', advanced: 'Avanzado', expert: 'Experto' },
+        get levelLabels() {
+            const lang = templateHelpers.getLang();
+            return (templateHelpers.i18n[lang] || templateHelpers.i18n.es).levels;
+        },
         footerIcons: {
             email: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0l-8 5l-8-5h16z"/></svg>`,
             phone: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24c1.12.37 2.33.57 3.57.57c.55 0 1 .45 1 1V20c0 .55-.45 1-1 1c-9.39 0-17-7.61-17-17c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1c0 1.25.2 2.45.57 3.57c.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>`,
@@ -116,25 +144,28 @@
             const mutedColor = isDark ? '#adb5bd' : (data.textColorMuted || '#6c757d');
             const titleColor = data.sectionTitleColor || (isDark ? '#ff5f56' : data.themeColor);
 
+            const lang = templateHelpers.getLang();
+            const secLabels = (templateHelpers.i18n[lang] || templateHelpers.i18n.es).sections;
+
             const sectionRenderers = {
-                summary: (opts = {}) => templateHelpers.renderGenericSection(opts.title || 'Resumen', data.personalInfo.summary ? [{ text: data.personalInfo.summary }] : [], item => `<p data-cv-color="textColorDark" style="font-size:.85rem;line-height:1.6;white-space:pre-wrap; color:${textColor};">${item.text}</p>`, opts.color || titleColor, opts.style, 'summary'),
-                experience: (opts = {}) => templateHelpers.renderGenericSection(opts.title || 'Experiencia', data.experience, e => templateHelpers.renderExperienceItem(e, data, textColor, mutedColor), opts.color || titleColor, opts.style, 'experience'),
-                education: (opts = {}) => templateHelpers.renderGenericSection(opts.title || 'Educación', data.education, e => templateHelpers.renderEducationItem(e, data, textColor, mutedColor), opts.color || titleColor, opts.style, 'education'),
+                summary: (opts = {}) => templateHelpers.renderGenericSection(opts.title || secLabels.summary, data.personalInfo.summary ? [{ text: data.personalInfo.summary }] : [], item => `<p data-cv-color="textColorDark" style="font-size:.85rem;line-height:1.6;white-space:pre-wrap; color:${textColor};">${item.text}</p>`, opts.color || titleColor, opts.style, 'summary'),
+                experience: (opts = {}) => templateHelpers.renderGenericSection(opts.title || secLabels.experience, data.experience, e => templateHelpers.renderExperienceItem(e, data, textColor, mutedColor), opts.color || titleColor, opts.style, 'experience'),
+                education: (opts = {}) => templateHelpers.renderGenericSection(opts.title || secLabels.education, data.education, e => templateHelpers.renderEducationItem(e, data, textColor, mutedColor), opts.color || titleColor, opts.style, 'education'),
                 skills: (opts = {}) => {
                     let content;
                     if (layoutName === 'academic') {
-                        content = templateHelpers.renderGenericSection(opts.title || 'Habilidades Clave', data.skills, s => `<li data-section-key="skills" data-id="${s.id || ''}" style="color:${textColor}; cursor:pointer;">${s.name} (${templateHelpers.levelLabels[s.level]})</li>`, opts.color || titleColor, opts.style, 'skills').replace('<div', '<ul').replace('</div>', '</ul>');
+                        content = templateHelpers.renderGenericSection(opts.title || secLabels.skills, data.skills, s => `<li data-section-key="skills" data-id="${s.id || ''}" style="color:${textColor}; cursor:pointer;">${s.name} (${templateHelpers.levelLabels[s.level]})</li>`, opts.color || titleColor, opts.style, 'skills').replace('<div', '<ul').replace('</div>', '</ul>');
                     } else if (layoutName === 'executive' || layoutName === 'creative') {
-                        content = templateHelpers.renderGenericSection(opts.title || 'Habilidades', data.skills, s => `<span data-section-key="skills" data-id="${s.id || ''}" style="display:inline-block; background-color:${isDark ? '#222' : '#f1f1f1'}; color:${textColor}; padding: 0.3rem 0.8rem; border-radius: 4px; margin: 0.2rem; font-size:0.85rem; cursor:pointer;">${s.name}</span>`, opts.color || titleColor, opts.style, 'skills');
+                        content = templateHelpers.renderGenericSection(opts.title || secLabels.skills, data.skills, s => `<span data-section-key="skills" data-id="${s.id || ''}" style="display:inline-block; background-color:${isDark ? '#222' : '#f1f1f1'}; color:${textColor}; padding: 0.3rem 0.8rem; border-radius: 4px; margin: 0.2rem; font-size:0.85rem; cursor:pointer;">${s.name}</span>`, opts.color || titleColor, opts.style, 'skills');
                     } else if (layoutName === 'technical' || layoutName === 'tech-lead') {
                         content = templateHelpers.renderGenericSection(opts.title || '// SKILLS', data.skills, s => `<span data-section-key="skills" data-id="${s.id || ''}" style="display:inline-block; border:1px solid ${data.themeColor}; color:${data.themeColor}; padding: 0.2rem 0.6rem; border-radius: 4px; margin: 0.2rem; font-size:0.8rem; cursor:pointer;">${s.name}</span>`, opts.color || titleColor, opts.style, 'skills');
                     } else {
-                        content = templateHelpers.renderGenericSection(opts.title || 'Habilidades', data.skills, s => `<p data-section-key="skills" data-id="${s.id || ''}" style="font-size:0.8rem;margin-bottom:.4rem; color:${textColor}; cursor:pointer;">${s.name}<span data-cv-color="textColorMuted" style="font-size:.7rem;opacity:.8; color:${mutedColor};"> (${templateHelpers.levelLabels[s.level]})</span></p>`, opts.color || titleColor, opts.style, 'skills');
+                        content = templateHelpers.renderGenericSection(opts.title || secLabels.skills, data.skills, s => `<p data-section-key="skills" data-id="${s.id || ''}" style="font-size:0.8rem;margin-bottom:.4rem; color:${textColor}; cursor:pointer;">${s.name}<span data-cv-color="textColorMuted" style="font-size:.7rem;opacity:.8; color:${mutedColor};"> (${templateHelpers.levelLabels[s.level]})</span></p>`, opts.color || titleColor, opts.style, 'skills');
                     }
                     return content;
                 },
-                impacts: (opts = {}) => templateHelpers.renderGenericSection(opts.title || 'Impacto Clave', data.impacts, item => `<div data-section-key="impacts" data-id="${item.id || ''}" data-field="description" data-cv-color="textColorDark" style="background:${isDark ? '#222' : '#f4f4f4'}; padding:0.8rem; border-left:4px solid ${data.themeColor}; margin-bottom:0.8rem; font-size:0.85rem; color:${textColor}; cursor:pointer;">${item.description}</div>`, opts.color || titleColor, opts.style, 'impacts'),
-                portfolio: (opts = {}) => templateHelpers.renderGenericSection(opts.title || 'Portafolio', data.portfolio, item => `<div data-section-key="portfolio" data-id="${item.id || ''}" style="break-inside: avoid; margin-bottom: 1rem; cursor:pointer;"><img data-field="img" src="${item.img || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'%3E%3Crect fill='%23e9ecef' width='300' height='200'/%3E%3Ctext fill='%236c757d' font-family='sans-serif' font-size='16' x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle'%3EImagen%3C/text%3E%3C/svg%3E"}" style="width:100%; height:auto; display:block; border-radius:4px; border: 1px solid ${isDark ? '#333' : '#eee'};"/><p data-field="title" style="font-size:0.8rem; text-align:center; margin-top:0.5rem; font-weight:500; color:${textColor};">${item.title}</p></div>`, opts.color || titleColor, opts.style || 'column-count:3; column-gap:1rem;', 'portfolio')
+                impacts: (opts = {}) => templateHelpers.renderGenericSection(opts.title || secLabels.impacts, data.impacts, item => `<div data-section-key="impacts" data-id="${item.id || ''}" data-field="description" data-cv-color="textColorDark" style="background:${isDark ? '#222' : '#f4f4f4'}; padding:0.8rem; border-left:4px solid ${data.themeColor}; margin-bottom:0.8rem; font-size:0.85rem; color:${textColor}; cursor:pointer;">${item.description}</div>`, opts.color || titleColor, opts.style, 'impacts'),
+                portfolio: (opts = {}) => templateHelpers.renderGenericSection(opts.title || secLabels.portfolio, data.portfolio, item => `<div data-section-key="portfolio" data-id="${item.id || ''}" style="break-inside: avoid; margin-bottom: 1rem; cursor:pointer;"><img data-field="img" src="${item.img || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'%3E%3Crect fill='%23e9ecef' width='300' height='200'/%3E%3Ctext fill='%236c757d' font-family='sans-serif' font-size='16' x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle'%3EImagen%3C/text%3E%3C/svg%3E"}" style="width:100%; height:auto; display:block; border-radius:4px; border: 1px solid ${isDark ? '#333' : '#eee'};"/><p data-field="title" style="font-size:0.8rem; text-align:center; margin-top:0.5rem; font-weight:500; color:${textColor};">${item.title}</p></div>`, opts.color || titleColor, opts.style || 'column-count:3; column-gap:1rem;', 'portfolio')
             };
 
             return [

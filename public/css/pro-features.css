@@ -1,0 +1,319 @@
+/* css/pro-features.css — Estilos para Workspace, ATS, Traductor, IA Inline y Control de Página */
+
+/* --- Control de Página (A4 / Letter, Densidad y Guía de Salto) --- */
+#cv-preview-wrapper.page-a4 {
+    width: 210mm;
+    min-height: 297mm;
+}
+
+#cv-preview-wrapper.page-letter {
+    width: 215.9mm;
+    min-height: 279.4mm;
+}
+
+#cv-preview-wrapper.density-compact #cv-template {
+    padding: 2rem !important;
+    font-size: 0.92em;
+}
+
+#cv-preview-wrapper.density-compact [data-section-key="experience"],
+#cv-preview-wrapper.density-compact [data-section-key="education"] {
+    margin-bottom: 0.7rem !important;
+}
+
+#cv-preview-wrapper.density-comfortable #cv-template {
+    line-height: 1.7;
+}
+
+#cv-preview-wrapper.show-page-breaks {
+    position: relative;
+}
+
+#cv-preview-wrapper.show-page-breaks::after {
+    content: "Salto de página 1";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 297mm;
+    border-top: 2px dashed rgba(220, 53, 69, 0.55);
+    color: rgba(220, 53, 69, 0.85);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: right;
+    padding: 2px 10px;
+    pointer-events: none;
+    z-index: 20;
+    background: linear-gradient(to bottom, rgba(220, 53, 69, 0.06), transparent 14px);
+}
+
+#cv-preview-wrapper.page-letter.show-page-breaks::after {
+    top: 279.4mm;
+}
+
+@media print {
+    #cv-preview-wrapper.show-page-breaks::after {
+        display: none !important;
+    }
+}
+
+/* --- Badge ATS en tarjeta de plantilla --- */
+.layout-card {
+    position: relative;
+}
+
+.ats-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #198754;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+    z-index: 2;
+}
+
+/* --- Botones de Micro-Asistencia IA Inline y Contadores --- */
+.inline-ai-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+    flex-wrap: wrap;
+}
+
+.inline-ai-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.btn-inline-ai {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface, #fff);
+    color: var(--primary-accent);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-inline-ai:hover:not(:disabled) {
+    background: var(--primary-accent);
+    color: #fff;
+    border-color: var(--primary-accent);
+}
+
+.btn-inline-ai:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.char-counter-badge {
+    font-size: 0.72rem;
+    color: var(--color-muted-text);
+}
+
+.char-counter-badge.is-long {
+    color: #d97706;
+    font-weight: 600;
+}
+
+/* --- Modales Pro (Workspace, ATS, Traductor) --- */
+.pro-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 1rem;
+}
+
+.pro-modal-backdrop.open {
+    display: flex;
+}
+
+.pro-modal-card {
+    background: var(--color-surface, #ffffff);
+    color: var(--color-text, #1f2937);
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+
+.pro-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.pro-modal-header h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pro-modal-body {
+    padding: 1.25rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.pro-close-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    color: var(--color-muted-text);
+    line-height: 1;
+}
+
+/* Workspace list */
+.workspace-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.workspace-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 10px;
+    transition: border-color 0.15s;
+}
+
+.workspace-item.active {
+    border-color: var(--primary-accent);
+    background: rgba(13, 110, 253, 0.05);
+}
+
+.workspace-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.workspace-item-name {
+    font-weight: 600;
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.workspace-item-meta {
+    font-size: 0.75rem;
+    color: var(--color-muted-text);
+}
+
+.workspace-item-actions {
+    display: flex;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+/* ATS Analyzer */
+.ats-score-box {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    background: rgba(25, 135, 84, 0.08);
+    border: 1px solid rgba(25, 135, 84, 0.25);
+}
+
+.ats-score-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #198754;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ats-keywords-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.ats-chip {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.ats-chip.matched {
+    background: rgba(25, 135, 84, 0.14);
+    color: #157347;
+}
+
+.ats-chip.missing {
+    background: rgba(220, 53, 69, 0.12);
+    color: #b02a37;
+}
+
+.ats-suggestion-card {
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 10px;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.ats-suggestion-card h4 {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.ats-suggestion-preview {
+    font-size: 0.8rem;
+    background: rgba(0, 0, 0, 0.03);
+    padding: 0.5rem 0.65rem;
+    border-radius: 6px;
+    white-space: pre-wrap;
+}
+
+/* Página settings grid */
+.page-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.9rem;
+    margin-top: 0.5rem;
+}

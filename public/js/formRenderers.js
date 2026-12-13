@@ -50,8 +50,8 @@
         const html = `<div class="form-section" data-section="design">
             <h2 class="section-title"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6.4 6.4 0 0 0-6.4 6.4c0 2.2 1.8 4 4 4h4.8a4 4 0 0 1 4 4c0 2.2-1.8 4-4 4a6.4 6.4 0 0 1-6.4-6.4m12.8 0a6.4 6.4 0 0 0-6.4-6.4c-2.2 0-4 1.8-4 4v4.8a4 4 0 0 1-4 4c-2.2 0-4-1.8-4-4a6.4 6.4 0 0 1 6.4-6.4"/></svg>Diseño y Apariencia</h2>
             <p class="section-subtitle">Personaliza cómo se ve tu currículum.</p>
-            <div class="design-tabs"><div class="design-tab active" data-tab="templates">Plantillas</div><div class="design-tab" data-tab="colors">Colores</div><div class="design-tab" data-tab="backgrounds">Fondos</div></div>
-            <div class="design-content active" data-content="templates"><div class="layout-selector">${Object.keys(templates).map(layout => `<div class="layout-card ${cvData.layout === layout ? 'active' : ''}" data-layout="${layout}"><div class="mini-preview-container"></div><p style="text-transform: capitalize;">${layout.replace('_', ' ')}</p></div>`).join('')}</div></div>
+            <div class="design-tabs"><div class="design-tab active" data-tab="templates">Plantillas</div><div class="design-tab" data-tab="colors">Colores</div><div class="design-tab" data-tab="backgrounds">Fondos</div><div class="design-tab" data-tab="page">Página</div></div>
+            <div class="design-content active" data-content="templates"><div class="layout-selector">${Object.keys(templates).map(layout => `<div class="layout-card ${cvData.layout === layout ? 'active' : ''}" data-layout="${layout}">${layout === 'ats-clean' ? '<span class="ats-badge">ATS 100%</span>' : ''}<div class="mini-preview-container"></div><p style="text-transform: capitalize;">${layout.replace(/[-_]/g, ' ')}</p></div>`).join('')}</div></div>
             <div class="design-content" data-content="colors">
                 <div class="subsection-title" style="margin-top:0;">Color de Acento</div>
                 <p class="subsection-description">Elige el color principal para encabezados, íconos y otros detalles destacados de tu CV.</p>
@@ -79,6 +79,31 @@
                 <div id="background-selectors-wrapper">
                     ${renderGradientSelectors('main')}
                     ${renderGradientSelectors('sidebar')}
+                </div>
+            </div>
+            <div class="design-content" data-content="page">
+                <div class="subsection-title" style="margin-top:0;">Formato y Paginación</div>
+                <p class="subsection-description">Controla el tamaño de hoja, la densidad del contenido y la guía visual de salto de página.</p>
+                <div class="page-settings-grid">
+                    <div class="form-group">
+                        <label for="page-format-select">Tamaño de Papel</label>
+                        <select id="page-format-select" data-page-setting="format">
+                            <option value="a4" ${(cvData.pageSettings?.format || 'a4') === 'a4' ? 'selected' : ''}>A4 (210 × 297 mm)</option>
+                            <option value="letter" ${cvData.pageSettings?.format === 'letter' ? 'selected' : ''}>US Letter (215.9 × 279.4 mm)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="page-density-select">Densidad</label>
+                        <select id="page-density-select" data-page-setting="density">
+                            <option value="compact" ${cvData.pageSettings?.density === 'compact' ? 'selected' : ''}>Compacto (Cabe en 1 pág.)</option>
+                            <option value="normal" ${(cvData.pageSettings?.density || 'normal') === 'normal' ? 'selected' : ''}>Normal (Equilibrado)</option>
+                            <option value="comfortable" ${cvData.pageSettings?.density === 'comfortable' ? 'selected' : ''}>Amplio (Más aire)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group-checkbox" style="margin-top:0.75rem;">
+                    <input type="checkbox" id="page-breaks-toggle" data-page-setting="showPageBreaks" ${(cvData.pageSettings?.showPageBreaks !== false) ? 'checked' : ''}>
+                    <label for="page-breaks-toggle">Mostrar guía visual de salto de página</label>
                 </div>
             </div>
         </div>`;

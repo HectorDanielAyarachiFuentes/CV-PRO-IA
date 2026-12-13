@@ -26,7 +26,10 @@
     <link rel="stylesheet" href="css/modals-toasts.css">
     <link rel="stylesheet" href="css/inline-editor.css">
     <link rel="stylesheet" href="css/dark-theme.css">
+    <meta name="theme-color" content="#2A303C">
+    <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/ai-assistant.css">
+    <link rel="stylesheet" href="css/pro-features.css">
 </head>
 
 <body data-theme="gray">
@@ -272,6 +275,24 @@
 
                 <!-- ZONA DERECHA: Integración IA, Compartir y Exportaciones -->
                 <div class="preview-header-right">
+                    <!-- Botón Workspace (Múltiples CVs) -->
+                    <button id="workspace-btn" class="header-pill-btn" title="Gestionar múltiples versiones de CV y respaldos JSON">
+                        <span>📁</span>
+                        <span id="workspace-active-name">Mi CV</span>
+                    </button>
+
+                    <!-- Selector de Idioma del CV -->
+                    <select id="cv-language-select" class="header-pill-btn" title="Idioma del CV (títulos, fechas y traducción IA)" style="padding-right:0.5rem;">
+                        <option value="es">🌐 ES</option>
+                        <option value="en">🌐 EN</option>
+                        <option value="pt">🌐 PT</option>
+                    </select>
+
+                    <!-- Analizador de Vacante ATS -->
+                    <button id="ats-analyzer-btn" class="header-pill-btn" title="Analizar compatibilidad ATS contra una oferta laboral">
+                        <span>🎯 ATS</span>
+                    </button>
+
                     <!-- Configuración API Key IA -->
                     <button id="ai-apikey-btn" class="header-pill-btn btn-ai-key" title="Configurar tu propia API Key (Google AI Studio, Groq, OpenAI)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -350,6 +371,22 @@
                                 <div class="item-text-group">
                                     <span class="item-title">Código Typst (.typ)</span>
                                     <span class="item-subtitle">Compilador tipográfico de precisión</span>
+                                </div>
+                            </button>
+
+                            <div class="dropdown-menu-label">Respaldo Local</div>
+                            <button id="download-json-btn" class="dropdown-menu-item" type="button" title="Guardar respaldo JSON">
+                                <span class="item-icon-box">💾</span>
+                                <div class="item-text-group">
+                                    <span class="item-title">Guardar Respaldo (.json)</span>
+                                    <span class="item-subtitle">Copia portátil de todos tus datos</span>
+                                </div>
+                            </button>
+                            <button id="import-json-btn" class="dropdown-menu-item" type="button" title="Cargar respaldo JSON">
+                                <span class="item-icon-box">📂</span>
+                                <div class="item-text-group">
+                                    <span class="item-title">Cargar Respaldo (.json)</span>
+                                    <span class="item-subtitle">Restaurar desde archivo guardado</span>
                                 </div>
                             </button>
                         </div>
@@ -795,6 +832,49 @@
         </div>
     </div>
 
+    <!-- Modal Workspace (Múltiples CVs y Respaldo JSON) -->
+    <div id="workspace-modal" class="pro-modal-backdrop" role="dialog" aria-modal="true" aria-label="Gestor de CVs">
+        <div class="pro-modal-card">
+            <div class="pro-modal-header">
+                <h3>📁 Mis Currículums (Workspace)</h3>
+                <button type="button" id="workspace-modal-close" class="pro-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="pro-modal-body">
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <input type="text" id="ws-new-name" placeholder="Nombre del nuevo CV (ej. CV Frontend EN)" style="flex:1;min-width:180px;">
+                    <button type="button" id="ws-create-btn" class="btn btn-sm btn-secondary">+ Nuevo vacío</button>
+                    <button type="button" id="ws-duplicate-btn" class="btn btn-sm btn-primary">Duplicar actual</button>
+                </div>
+                <div id="workspace-profiles-list" class="workspace-list"></div>
+                <div style="display:flex;gap:0.5rem;justify-content:flex-end;border-top:1px solid var(--color-border);padding-top:0.8rem;flex-wrap:wrap;">
+                    <input type="file" id="ws-import-json-input" accept=".json,application/json" style="display:none;">
+                    <button type="button" id="ws-import-json-btn" class="btn btn-sm btn-secondary">📂 Importar JSON</button>
+                    <button type="button" id="ws-export-json-btn" class="btn btn-sm btn-primary">💾 Descargar Respaldo JSON</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Analizador de Vacante ATS -->
+    <div id="ats-modal" class="pro-modal-backdrop" role="dialog" aria-modal="true" aria-label="Analizador ATS">
+        <div class="pro-modal-card">
+            <div class="pro-modal-header">
+                <h3>🎯 Analizador de Vacante &amp; Score ATS</h3>
+                <button type="button" id="ats-modal-close" class="pro-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="pro-modal-body">
+                <div class="form-group" style="margin:0;">
+                    <label for="ats-job-input">Pega aquí la descripción de la vacante</label>
+                    <textarea id="ats-job-input" rows="5" placeholder="Ej: Buscamos Desarrollador Backend con experiencia en Node.js, PostgreSQL, Docker, AWS y metodologías ágiles..."></textarea>
+                </div>
+                <div style="display:flex;justify-content:flex-end;">
+                    <button type="button" id="ats-analyze-btn" class="btn btn-primary">Analizar Vacante</button>
+                </div>
+                <div id="ats-results-container" style="display:flex;flex-direction:column;gap:0.9rem;"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Librería para comprimir datos y evitar enlaces excesivamente largos -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js"></script>
     <script src="js/typst-compiler.js"></script>
@@ -809,9 +889,20 @@
     <script src="js/previewNavigation.js"></script>
     <script src="js/modules/voice.js"></script>
     <script src="js/modules/exporter.js"></script>
+    <script src="js/modules/workspace.js"></script>
+    <script src="js/modules/atsAnalyzer.js"></script>
+    <script src="js/modules/translator.js"></script>
+    <script src="js/modules/inlineAi.js"></script>
     <script src="js/main.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="js/ai-assistant.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
+    </script>
 </body>
 
 </html>

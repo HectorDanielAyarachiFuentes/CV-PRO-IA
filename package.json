@@ -5,6 +5,7 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
     "gitnexus": "npx gitnexus serve",
     "gitnexus:analyze": "npx gitnexus analyze"
   },
@@ -22,9 +23,9 @@
   "author": "HectorDanielAyarachiFuentes",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/HectorDanielAyarachiFuentes/AI-PDF/issues"
+    "url": "https://github.com/HectorDanielAyarachiFuentes/CV-PRO-IA/issues"
   },
-  "homepage": "https://github.com/HectorDanielAyarachiFuentes/AI-PDF#readme",
+  "homepage": "https://github.com/HectorDanielAyarachiFuentes/CV-PRO-IA#readme",
   "dependencies": {
     "docx": "^9.7.2",
     "dotenv": "^16.4.5",

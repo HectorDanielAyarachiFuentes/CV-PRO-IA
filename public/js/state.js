@@ -14,6 +14,8 @@
         textColorLight: '#ffffff', // Para texto sobre fondos oscuros/de color
         textColorMuted: '#6c757d', // Para subtítulos, fechas, etc.
         sectionTitleColor: '', // Color para los títulos de sección. Si está vacío, usa el themeColor.
+        language: 'es',
+        pageSettings: { format: 'a4', density: 'normal', showPageBreaks: true },
         sectionOrder: ['summary', 'experience', 'education', 'skills', 'impacts', 'portfolio'], // Orden personalizable
         avatar: { type: 'initials', value: 'HD' },
         personalInfo: {
@@ -111,6 +113,9 @@
         }
         try {
             localStorage.setItem('cvProData', JSON.stringify(cvData));
+            if (CvApp.workspace && typeof CvApp.workspace.syncActiveProfileData === 'function') {
+                CvApp.workspace.syncActiveProfileData();
+            }
             if (typeof CvApp.showSaveNotification === 'function') {
                 CvApp.showSaveNotification();
             }
