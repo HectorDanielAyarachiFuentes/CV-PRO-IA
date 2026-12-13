@@ -138,13 +138,15 @@
     transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
 }
 
-.theme-toggle-thumb img {
+.theme-toggle-thumb img,
+.theme-toggle-thumb svg {
     /* Hacemos que ambos iconos ocupen la misma celda del grid para que se superpongan */
     grid-column: 1 / -1;
     grid-row: 1 / -1;
     transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
+    color: #212529;
 }
 
 .theme-icon-sun {
@@ -175,9 +177,8 @@
     transform: rotate(0deg);
 }
 
-/* Solución: Invierte el color del SVG de la luna en modo oscuro para que sea visible */
 [data-editor-theme="dark"] .theme-icon-moon {
-    filter: invert(1);
+    color: #212529;
 }
 
 /* --- Scrollbar Pro en Modo Oscuro --- */

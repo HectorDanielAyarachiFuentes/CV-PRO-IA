@@ -360,11 +360,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (aiChatProviderBadge) {
             if (config && config.apiKey) {
                 const pName = PROVIDER_CONFIGS[config.provider]?.name || config.provider;
-                aiChatProviderBadge.textContent = '🟢 ' + pName;
+                aiChatProviderBadge.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg> <span>${pName}</span>`;
                 aiChatProviderBadge.classList.add('custom-active');
                 aiChatProviderBadge.title = `Estás usando tu API Key (${pName}). Clic para cambiar.`;
             } else {
-                aiChatProviderBadge.textContent = '🖥️ Servidor';
+                aiChatProviderBadge.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg> <span>Servidor</span>';
                 aiChatProviderBadge.classList.remove('custom-active');
                 aiChatProviderBadge.title = 'Estás usando la IA del servidor de la página. Clic para usar tu propia clave.';
             }

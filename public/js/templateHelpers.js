@@ -180,6 +180,83 @@
                     )
                 )
             ].join('');
+        },
+
+        // --- Guardia Inteligente de Contraste WCAG ---
+        ensureReadableContrast: (rootEl) => {
+            if (!rootEl) return;
+
+            const parseRgb = (str) => {
+                if (!str) return null;
+                const m = str.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/i);
+                if (!m) return null;
+                const a = m[4] !== undefined ? parseFloat(m[4]) : 1;
+                return { r: +m[1], g: +m[2], b: +m[3], a };
+            };
+
+            const relLuminance = ({ r, g, b }) => {
+                const toLinear = (c) => {
+                    const s = c / 255;
+                    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+                };
+                return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+            };
+
+            const contrastRatio = (c1, c2) => {
+                const l1 = relLuminance(c1);
+                const l2 = relLuminance(c2);
+                return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            };
+
+            const mixColor = (c, target, factor) => ({
+                r: Math.round(c.r + (target.r - c.r) * factor),
+                g: Math.round(c.g + (target.g - c.g) * factor),
+                b: Math.round(c.b + (target.b - c.b) * factor)
+            });
+
+            const getEffectiveBg = (el) => {
+                let curr = el;
+                while (curr && curr !== rootEl.parentElement) {
+                    const cs = getComputedStyle(curr);
+                    const bg = parseRgb(cs.backgroundColor);
+                    if (bg && bg.a > 0.2) return bg;
+                    // Detectar gradientes oscuros comunes si el fondo sólido es transparente
+                    if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+                        const gradMatch = cs.backgroundImage.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/i);
+                        if (gradMatch) {
+                            return { r: +gradMatch[1], g: +gradMatch[2], b: +gradMatch[3], a: 1 };
+                        }
+                    }
+                    curr = curr.parentElement;
+                }
+                return { r: 255, g: 255, b: 255, a: 1 };
+            };
+
+            const textEls = rootEl.querySelectorAll('h1, h2, h3, h4, h5, p, span, a, li, div');
+            textEls.forEach((el) => {
+                if (!el.textContent || !el.textContent.trim()) return;
+                // Solo ajustar elementos que contienen texto directo o son encabezados/enlaces
+                const hasDirectText = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim().length > 0);
+                if (!hasDirectText && !/^H[1-5]$/.test(el.tagName)) return;
+
+                const cs = getComputedStyle(el);
+                const fg = parseRgb(cs.color);
+                if (!fg) return;
+
+                const bg = getEffectiveBg(el);
+                const ratio = contrastRatio(fg, bg);
+                if (ratio >= 3.8) return;
+
+                const bgIsDark = relLuminance(bg) < 0.35;
+                const target = bgIsDark ? { r: 248, g: 250, b: 252 } : { r: 17, g: 24, b: 39 };
+                const mixed = mixColor(fg, target, 0.78);
+                const newColor = `rgb(${mixed.r}, ${mixed.g}, ${mixed.b})`;
+
+                el.style.color = newColor;
+                if (cs.borderBottomWidth && parseFloat(cs.borderBottomWidth) > 0) {
+                    el.style.borderBottomColor = newColor;
+                }
+            });
         }
     };
 

@@ -31,9 +31,9 @@
             return;
         }
 
-        const originalLabel = btn.textContent;
+        const originalHtml = btn.innerHTML;
         btn.disabled = true;
-        btn.textContent = '⏳ Mejorando...';
+        btn.textContent = 'Mejorando...';
 
         const instruction = modeType === 'quantify'
             ? `Reescribe este texto añadiendo enfoque en resultados, verbos de acción y métricas concretas (usa placeholders como [X%] si falta el dato exacto):\n\n${currentText}`
@@ -62,7 +62,7 @@
             alert('No se pudo mejorar el texto: ' + err.message);
         } finally {
             btn.disabled = false;
-            btn.textContent = originalLabel;
+            btn.innerHTML = originalHtml;
         }
     }
 
@@ -85,13 +85,13 @@
             const enhanceBtn = document.createElement('button');
             enhanceBtn.type = 'button';
             enhanceBtn.className = 'btn-inline-ai';
-            enhanceBtn.textContent = '✨ Mejorar con IA';
+            enhanceBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg> Mejorar con IA';
             enhanceBtn.addEventListener('click', () => enhanceText(textarea, 'enhance', enhanceBtn));
 
             const quantifyBtn = document.createElement('button');
             quantifyBtn.type = 'button';
             quantifyBtn.className = 'btn-inline-ai';
-            quantifyBtn.textContent = '📊 Cuantificar';
+            quantifyBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Cuantificar';
             quantifyBtn.addEventListener('click', () => enhanceText(textarea, 'quantify', quantifyBtn));
 
             actions.appendChild(enhanceBtn);

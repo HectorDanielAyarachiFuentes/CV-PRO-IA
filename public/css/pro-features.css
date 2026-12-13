@@ -317,3 +317,20 @@
     gap: 0.9rem;
     margin-top: 0.5rem;
 }
+
+/* Selector de idioma integrado con estilo Lucide */
+.lang-pill-wrapper {
+    cursor: pointer;
+    gap: 0.3rem;
+}
+
+.header-lang-select {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    padding-right: 0.15rem;
+}

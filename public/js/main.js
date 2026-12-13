@@ -55,7 +55,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (CvApp.coverLetterRenderer && typeof CvApp.coverLetterRenderer.render === 'function') {
                 cvPreviewWrapper.innerHTML = CvApp.coverLetterRenderer.render(cvData);
             }
-            if (document.body.classList.contains('fullscreen-preview')) {
+            if (CvApp.templateHelpers && typeof CvApp.templateHelpers.ensureReadableContrast === 'function') {
+            CvApp.templateHelpers.ensureReadableContrast(cvPreviewWrapper);
+        }
+
+        if (document.body.classList.contains('fullscreen-preview')) {
                 cvPreviewWrapper.setAttribute('contenteditable', 'true');
             }
             return;
@@ -102,6 +106,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 ).join('');
                 mainEl.insertAdjacentHTML('beforeend', customHtml);
             }
+        }
+
+        if (CvApp.templateHelpers && typeof CvApp.templateHelpers.ensureReadableContrast === 'function') {
+            CvApp.templateHelpers.ensureReadableContrast(cvPreviewWrapper);
         }
 
         if (document.body.classList.contains('fullscreen-preview')) {
