@@ -665,7 +665,7 @@ body.fullscreen-preview:not(.read-only-mode) .editor-panel {
         display: grid !important;
         width: 100% !important;
         height: auto !important;
-        min-height: 297mm;
+        min-height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
         box-shadow: none !important;
@@ -696,7 +696,11 @@ body.fullscreen-preview:not(.read-only-mode) .editor-panel {
     .impact-item,
     .header-content,
     .sidebar,
-    .main-content {
+    .main-content,
+    [data-section-key="experience"] > div,
+    [data-section-key="education"] > div,
+    [data-section-key="impacts"] > div,
+    [data-section-key="skills"] > p {
         page-break-inside: avoid !important;
         break-inside: avoid !important;
     }

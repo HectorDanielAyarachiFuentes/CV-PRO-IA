@@ -673,7 +673,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // --- EVENT LISTENERS (EXPORTACIÓN Y CONTROL) ---
-        downloadPdfBtn.addEventListener('click', CvApp.exporter.downloadPdf);
+        downloadPdfBtn.addEventListener('click', () => CvApp.exporter.downloadPdf('paged'));
+        const downloadPdfPagedBtn = document.getElementById('download-pdf-paged-btn');
+        const downloadPdfContinuousBtn = document.getElementById('download-pdf-continuous-btn');
+        if (downloadPdfPagedBtn) {
+            downloadPdfPagedBtn.addEventListener('click', () => CvApp.exporter.downloadPdf('paged'));
+        }
+        if (downloadPdfContinuousBtn) {
+            downloadPdfContinuousBtn.addEventListener('click', () => CvApp.exporter.downloadPdf('continuous'));
+        }
         downloadHtmlBtn.addEventListener('click', CvApp.exporter.downloadHtml);
         if (downloadTypstBtn) {
             downloadTypstBtn.addEventListener('click', CvApp.exporter.downloadTypst);

@@ -4,9 +4,10 @@
     window.CvApp = window.CvApp || {};
 
     /**
-     * Exporta el CV a formato PDF utilizando los estilos de impresión nativos del navegador.
+     * Exporta el CV a formato PDF.
+     * @param {'paged' | 'continuous'} mode - 'paged' para imprimir A4/Carta con márgenes, 'continuous' para 1 sola página sin cortes.
      */
-    const downloadPdf = () => {
+    const downloadPdf = (mode = 'paged') => {
         if (typeof CvApp.syncFromInlinePreview === 'function') {
             CvApp.syncFromInlinePreview();
         }
@@ -16,13 +17,104 @@
         const lastName = cvData.personalInfo?.lastName || 'Profesional';
         const isLetter = CvApp.activeDocMode === 'letter';
         const docPrefix = isLetter ? 'Carta' : 'CV';
-        const newTitle = `${docPrefix}_${firstName.replace(/ /g, '_')}_${lastName.replace(/ /g, '_')}`;
-        
+        const newTitle = `${docPrefix}_${firstName.replace(/ /g, '_')}_${lastName.replace(/ /g, '_')}${mode === 'continuous' ? '_Continuo' : ''}`;
+
+        const oldStyle = document.getElementById('dynamic-print-page-style');
+        if (oldStyle) oldStyle.remove();
+
+        const styleEl = document.createElement('style');
+        styleEl.id = 'dynamic-print-page-style';
+
+        const pageFormat = cvData.pageSettings?.format === 'letter' ? 'letter' : 'A4';
+        const pageWidthMm = pageFormat === 'letter' ? 215.9 : 210;
+        const pageHeightPx = pageFormat === 'letter' ? 1056 : 1122;
+        const previewEl = document.getElementById('cv-preview-wrapper');
+
+        let cleanupSpacer = null;
+
+        if (mode === 'continuous') {
+            const heightPx = previewEl ? previewEl.scrollHeight : 1123;
+            const heightMm = Math.max(297, Math.ceil(heightPx * 0.264583) + 12);
+            styleEl.textContent = `
+                @media print {
+                    @page { size: ${pageWidthMm}mm ${heightMm}mm; margin: 0 !important; }
+                    #cv-preview-wrapper { min-height: auto !important; }
+                }
+            `;
+        } else {
+            styleEl.textContent = `
+                @media print {
+                    @page {
+                        size: ${pageFormat};
+                        margin: 0;
+                    }
+                    #cv-preview-wrapper { min-height: auto !important; }
+                }
+            `;
+
+            // En CVs de 2+ páginas, agrega margen superior e inferior repetible SOLO al texto (main),
+            // dejando la barra lateral de color de borde a borde en todas las páginas.
+            if (previewEl && previewEl.scrollHeight > pageHeightPx) {
+                const sidebarEl = previewEl.querySelector('[data-cv-background="sidebar"]');
+                const cvTemplateEl = previewEl.querySelector('#cv-template');
+                if (sidebarEl && cvTemplateEl) {
+                    const previewRect = previewEl.getBoundingClientRect();
+                    const sideRect = sidebarEl.getBoundingClientRect();
+                    const isLeftSidebar = sideRect.left <= previewRect.left + 8 && sideRect.width < previewRect.width * 0.6;
+                    if (isLeftSidebar) {
+                        const sideBg = sidebarEl.style.background || getComputedStyle(sidebarEl).backgroundColor || cvData.themeColor;
+                        const sideWidth = sidebarEl.style.width || `${Math.round((sideRect.width / previewRect.width) * 100)}%`;
+                        styleEl.textContent += `
+                            @media print {
+                                #cv-template {
+                                    background: linear-gradient(to right, ${sideBg} ${sideWidth}, #ffffff ${sideWidth}) !important;
+                                    -webkit-print-color-adjust: exact !important;
+                                    print-color-adjust: exact !important;
+                                }
+                            }
+                        `;
+                    }
+                }
+
+                const mainContainer = previewEl.querySelector('[data-cv-background="main"]');
+                const mainInner = mainContainer?.firstElementChild && mainContainer.firstElementChild.tagName === 'DIV'
+                    ? mainContainer.firstElementChild
+                    : (mainContainer || previewEl.querySelector('main'));
+
+                if (mainInner) {
+                    const origHtml = mainInner.innerHTML;
+                    const origPadTop = mainInner.style.paddingTop;
+                    const origPadBottom = mainInner.style.paddingBottom;
+
+                    mainInner.style.paddingTop = '2mm';
+                    mainInner.style.paddingBottom = '2mm';
+                    mainInner.innerHTML = `<table style="width:100%;border-collapse:collapse;"><thead><tr><td style="height:10mm;padding:0;border:none;"></td></tr></thead><tbody><tr><td style="padding:0;border:none;vertical-align:top;">${origHtml}</td></tr></tbody><tfoot><tr><td style="height:10mm;padding:0;border:none;"></td></tr></tfoot></table>`;
+
+                    cleanupSpacer = () => {
+                        mainInner.innerHTML = origHtml;
+                        mainInner.style.paddingTop = origPadTop;
+                        mainInner.style.paddingBottom = origPadBottom;
+                    };
+                }
+            }
+        }
+
+        document.head.appendChild(styleEl);
         document.title = newTitle;
+
+        const restoreAfterPrint = () => {
+            document.title = originalTitle;
+            styleEl.remove();
+            if (cleanupSpacer) {
+                cleanupSpacer();
+                cleanupSpacer = null;
+            }
+            window.removeEventListener('afterprint', restoreAfterPrint);
+        };
+        window.addEventListener('afterprint', restoreAfterPrint);
+
         window.print();
-        setTimeout(() => { 
-            document.title = originalTitle; 
-        }, 500);
+        setTimeout(restoreAfterPrint, 1500);
     };
 
     /**
